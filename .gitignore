@@ -1,0 +1,8 @@
+node_modules/
+releases/
+*.rar
+dist/
+_to_delete/
+art/
+docs/video/*.mp4
+docs/gemini/
