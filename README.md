@@ -7,7 +7,7 @@ A leather-bound journal for your hunter pet in **World of Warcraft: Forever**. A
 ![Your pet's journal](docs/img/01-ficha-historia.jpg)
 
 ## Features
-- **Pet page**: round portrait, 8 stat medallions with a one-line story, tooltip with all 12 stats.
+- **Pet page**: round portrait, 8 stat medallions with a one-line story, tooltip with all 13 stats.
 - **History** as a timeline, **22 achievements** as medals, **Journeys** grouped by continent.
 - **Bestiary** with autocomplete for beasts and zones, a **Show map** button, a Codex of pet families and challenges.
 - **Beast tooltips**: wish list, the skill it teaches, whether you own the family.

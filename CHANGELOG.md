@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.1.9
+
+### Added
+- Payback: when your pet beats the foe behind its last fall, it goes into its story and your pet has something to say about it.
+- Cuddles now show in the full stats tooltip, and cuddle milestones have their own icon in the story.
+- Your pet wishes you a happy New Year (December 31 and January 1).
+
+### Fixed
+- Your pet no longer says "back in this zone" after a fight when you never left it. That line was also using up the turn of other comments.
+- The "Cuddle" button no longer shows on top of the Bestiary, and it is dimmed on the page of a pet that is not with you.
+- A fallen pet can no longer be cuddled, and it no longer comments on the time of day.
+- Cuddling no longer silences your pet's next comments.
+- Time-of-day comments come at most once a day per session instead of repeating all evening.
+- The speech bubble grows with the text, so long lines no longer spill out.
+
+## 0.1.9 (español)
+
+### Añadido
+- Revancha: cuando tu mascota vence al rival de su última caída, queda en su historia y ella lo comenta.
+- Las caricias salen en la lista completa de estadísticas, y sus cifras redondas tienen icono propio en la historia.
+- Tu mascota te felicita el año (31 de diciembre y 1 de enero).
+
+### Arreglado
+- La mascota ya no dice que has vuelto a una zona tras un combate sin haber salido de ella. Esa frase, además, le quitaba el turno a otras.
+- El botón "Acariciar" ya no sale encima del Bestiario, y se atenúa en la ficha de una mascota que no está contigo.
+- Ya no se puede acariciar a una mascota caída, ni comenta la hora del día.
+- Acariciarla ya no silencia sus siguientes comentarios.
+- Los comentarios sobre la hora salen como mucho una vez al día por sesión, en vez de repetirse toda la noche.
+- La burbuja de habla crece con el texto: las frases largas ya no se salen.
+
 ## 0.1.8
 
 ### Added
@@ -13,6 +43,7 @@
 - Acariciar a tu mascota: botón "Acariciar" en su página o `/vinculo acariciar`. Responde, cada caricia se cuenta, las cifras redondas (50, 100, 250...) quedan en su historia y 100 caricias dan un logro nuevo ("Mimosa"). 15 segundos entre caricias y nunca en combate.
 - Tu mascota comenta la hora del día (noche y mañana), cuando vuelve a una zona que ya conoce y cuando vences a un rival que antes te vencía.
 - Burbuja de habla sobre la mascota (experimental, apagada por defecto; se activa en Ajustes > Mascota). Se coloca en su placa de nombre si el juego la da; si no, en un punto fijo de la pantalla.
+
 ## 0.1.7
 
 ### Changed

@@ -426,7 +426,7 @@ ns.UI.selectedKey = zarpa.key; ns.UI.tab = "story"; ns.UI:Refresh()
 local statRows = ns.UI:StatRows(zarpa)
 local trainingRow
 for _, r in ipairs(statRows) do if r[1] == ns.L.STAT_TRAINING then trainingRow = r[2] end end
-check(#statRows == 12 and trainingRow == "80 libres de 120" and ns.UI.tagText._text:find("Contenta"), "la ficha muestra ánimo y entrenamiento")
+check(#statRows == 13 and trainingRow == "80 libres de 120" and ns.UI.tagText._text:find("Contenta"), "la ficha muestra ánimo y entrenamiento")
 -- Medallones y frase: las cifras esenciales, y lo que está a cero no se cuenta
 check(ns.UI.medals.victories._text == tostring(zarpa.stats.victories), "el medallón de combates lleva la cifra")
 local story = ns.UI.storyText._text
@@ -838,5 +838,65 @@ now = now + 5000
 local sBefore = says()
 ns:Ambient()
 check(says() == sBefore + 1 and printed[#printed]:find("noche"), "de noche la mascota comenta la noche")
+date, math.random = realDate, realRandom
+
+-- 0.1.9: arreglos de las caricias y las frases
+math.random = function(a) if a then return 1 end return 0 end -- todas las frases con probabilidad salen
+local function since(n, text)
+    local c = 0
+    for i = n + 1, #printed do if printed[i]:find(text, 1, true) then c = c + 1 end end
+    return c
+end
+S.zone = "Claros de Tirisfal"; fire("ZONE_CHANGED_NEW_AREA")
+S.zone = "Páramos de Poniente"; fire("ZONE_CHANGED_NEW_AREA")
+local mark = #printed
+for _ = 1, 5 do now = now + 1000; fight() end
+check(since(mark, "Páramos de Poniente") == 0, "quedarse en la zona no cuenta como volver a ella")
+now = now + 1000
+S.zone = "Claros de Tirisfal"; fire("ZONE_CHANGED_NEW_AREA")
+check(since(mark, "Claros de Tirisfal otra vez") == 1, "al volver de verdad a una zona conocida, lo comenta")
+
+-- Las caricias no gastan el turno de las demás frases
+now = now + 1000; mark = #printed
+ns:Caress(); ns:Say(mimos, "level", 12)
+check(since(mark, "Mimos dice:") == 2, "acariciar no calla la frase siguiente")
+
+-- Una mascota caída no se acaricia ni comenta la hora
+now = now + 1000
+local had = mimos.stats.caresses
+S.pet.dead = true; ns:Caress()
+check(mimos.stats.caresses == had and printed[#printed]:find("ha caído"), "no se acaricia a una mascota caída")
+S.pet.dead = nil
+
+-- Revancha: una vez por caída, y solo contra quien la hizo caer
+S.target = { name = "Hogger", kind = "Humanoide" }
+fire("PLAYER_REGEN_DISABLED"); S.pet.dead = true; fire("UNIT_HEALTH", "pet"); fire("PLAYER_REGEN_ENABLED"); S.pet.dead = nil
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 982)
+local function revenges() local n = 0; for _, e in ipairs(mimos.timeline) do if e.e == "EV_REVENGE" then n = n + 1 end end return n end
+S.target = { name = "Kobold", kind = "Humanoide" }; now = now + 1000; fight()
+check(revenges() == 0, "ganar a otro no es la revancha")
+S.target = { name = "Hogger", kind = "Humanoide" }; now = now + 1000; mark = #printed; fight()
+check(revenges() == 1 and since(mark, "Hogger no ha podido") == 1, "ganar a quien la hizo caer queda en la historia")
+now = now + 1000; fight()
+check(revenges() == 1, "la revancha solo cuenta una vez por caída")
+S.target = nil
+for _, e in ipairs(mimos.timeline) do if e.e == "EV_REVENGE" then check(ns:FormatEvent(e) == "Revancha: Mimos ajustó cuentas con Hogger.", "texto de la revancha") end end
+
+-- Botón Acariciar: solo activo en la mascota que está contigo, y fuera de la vista de Deseos
+local caressMouse
+ns.UI.caressButton.EnableMouse = function(_, on) caressMouse = on end
+ns.UI.selectedKey = mimos.key; ns.UI:Refresh()
+check(ns.UI.caressButton:IsShown() and caressMouse == true, "se puede acariciar a la que está contigo")
+ns.UI.selectedKey = sombra.key; ns.UI:Refresh()
+check(caressMouse == false, "en la ficha de otra mascota el botón está apagado")
+ns.UI.selectedKey = "wishes"; ns.UI:Refresh()
+check(not ns.UI.caressButton:IsShown(), "el botón no sale en Deseos")
+ns.UI.selectedKey = mimos.key; ns.UI:Refresh()
+
+-- Año nuevo: una vez al día por sesión
+date = function(fmt) return fmt == "%m%d" and "0101" or "15" end
+now = now + 1000; mark = #printed
+ns:Ambient(); now = now + 5000; ns:Ambient()
+check(since(mark, "¡Feliz año!") == 1, "felicita el año una sola vez")
 date, math.random = realDate, realRandom
 print("\nTODAS LAS PRUEBAS PASAN")

@@ -310,9 +310,13 @@ local function currentContinent()
     end
 end
 
+-- Se llama también al releer la mascota (tras cada combate): lastZone distingue llegar a una zona de seguir en ella.
+local lastZone
 local function visitZone(pet)
     local zone = currentZone()
     if not zone or zone == "?" or zone == "" then return end
+    local arrived = lastZone ~= nil and lastZone ~= zone
+    lastZone = zone
     local inInstance, kind = safe(IsInInstance)
     if inInstance and (kind == "party" or kind == "raid") then
         local name = safe(GetInstanceInfo) or zone
@@ -336,7 +340,7 @@ local function visitZone(pet)
             pet.zoneCount = pet.zoneCount + 1
             ns:Log(pet, "EV_ZONE", zone)
             ns:Talk(pet, "zone", zone)
-        else
+        elseif arrived then
             ns:Talk(pet, "return", zone)
         end
     end
@@ -654,8 +658,13 @@ function events.PLAYER_REGEN_ENABLED()
                     if c.preyType then count(pet, "preyTypes", c.preyType) end
                     -- Familia de la bestia derrotada: alimenta el Códice (se guarda con una clave fija, no localizada)
                     if c.preyFamily then count(pet, "preyFamilies", ns.FamilyKey and ns:FamilyKey(c.preyFamily) or c.preyFamily) end
-                    if PREY_MILESTONES[n] then ns:Talk(pet, "prey", c.prey, n)
-                    elseif pet.nemesis and (pet.nemesis[c.prey] or 0) >= 2 then ns:Talk(pet, "revenge", c.prey) end
+                    -- Revancha: la primera victoria contra quien causó su última caída. Una sola vez por caída.
+                    local fall = pet.lastFall
+                    if fall and fall.foe == c.prey and not fall.avenged then
+                        fall.avenged = true
+                        ns:Log(pet, "EV_REVENGE", pet.name, c.prey)
+                        ns:Talk(pet, "revenge", c.prey)
+                    elseif PREY_MILESTONES[n] then ns:Talk(pet, "prey", c.prey, n) end
                 end
             end
             ns:CheckAchievements(pet)

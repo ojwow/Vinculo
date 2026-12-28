@@ -954,6 +954,7 @@ function UI:BuildPage()
 
     local caress = action(L.BTN_CARESS, INK_SOFT)
     caress:SetScript("OnClick", function() ns:Caress() end)
+    self.caressButton = caress
 
     local share = action(L.BTN_SHARE, INK_SOFT)
     share:SetScript("OnClick", function() ns:Share(ns:GetPet(UI.selectedKey)) end)
@@ -1017,7 +1018,7 @@ function UI:BuildPage()
     feed:Hide()
     self.feed = feed
 
-    self.pageWidgets = { portrait, share, self.cardIcon, export, retire, delete, note, box, head }
+    self.pageWidgets = { portrait, caress, share, self.cardIcon, export, retire, delete, note, box, head }
     self.pageWidgets[#self.pageWidgets + 1] = self.statBox
 end
 
@@ -1100,10 +1101,10 @@ local EVENT_ICON = {
     EV_REVIVE = "Ability_Hunter_BeastSoothe", EV_RENAMED = "INV_Scroll_03", EV_LOYALTY = "Ability_Hunter_BeastTaming",
     EV_ABANDONED = "INV_Misc_Bone_HumanSkull_01", EV_FALL_FOE = "INV_Misc_Bone_HumanSkull_01",
     EV_MILESTONE = "Spell_Holy_DivineIntervention", EV_RECORD = "Ability_Hunter_BeastMastery",
-    EV_EPITAPH = "INV_Scroll_03",
+    EV_EPITAPH = "INV_Scroll_03", EV_CARESS = "Ability_Hunter_BeastSoothe", EV_REVENGE = "Ability_Hunter_BeastMastery",
 }
 local EVENT_BIG = {
-    EV_ABANDONED = true, EV_MILESTONE = true, EV_EPITAPH = true,
+    EV_ABANDONED = true, EV_MILESTONE = true, EV_EPITAPH = true, EV_CARESS = true, EV_REVENGE = true,
     EV_TAMED = true, EV_FIRST_SEEN = true, EV_STABLE_FOUND = true, EV_BOSS = true,
     EV_ANNIVERSARY = true, EV_WISH_DONE = true, EV_ACHIEVEMENT = true,
 }
@@ -1503,7 +1504,8 @@ function UI:StatRows(pet)
         { L.STAT_ZONES, pet.zoneCount }, { L.STAT_DUNGEONS, pet.dungeonCount },
         { L.STAT_STREAK, s.bestStreak }, { L.STAT_TIME, ns.FormatTime(s.timeTogether) },
         { L.STAT_COMBAT, ns.FormatTime(s.timeCombat) }, { L.STAT_FEEDS, s.feeds },
-        { L.STAT_FALLS, s.falls }, { L.STAT_REVIVES, s.revives }, { L.STAT_HAPPY, happy },
+        { L.STAT_FALLS, s.falls }, { L.STAT_REVIVES, s.revives }, { L.STAT_CARESSES, s.caresses or 0 },
+        { L.STAT_HAPPY, happy },
         { L.STAT_TRAINING, pet.trainingTotal and L.TRAINING_FMT:format(pet.trainingFree, pet.trainingTotal) or "-" },
     }
 end
@@ -1714,6 +1716,10 @@ function UI:Refresh()
         self.note:SetText(pet.note or "")
     end
     self.noteHint:SetShown((pet.note or "") == "" and not self.note:HasFocus())
+    -- Solo se acaricia a la que está contigo: en las demás el botón se apaga (sin ocultarlo, que dejaría un hueco en la fila).
+    local canCaress = isActive and not pet.retired
+    self.caressButton:SetAlpha(canCaress and 1 or 0.35)
+    self.caressButton:EnableMouse(canCaress and true or false)
     self.retireButton:SetShown(not pet.abandoned) -- una mascota abandonada no vuelve
     self.retireButton:SetText(pet.retired and L.BTN_UNRETIRE or L.BTN_RETIRE)
     self.retireButton:SetWidth(self.retireButton.label:GetStringWidth() + 2)

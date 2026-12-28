@@ -94,8 +94,8 @@ local TALK_RULES = {
     level = { 30, 1 }, boss = { 30, 1 }, revive = { 30, 1 }, sad = { 120, 1 },
     prey = { 300, 1 }, streak = { 300, 1 }, happy = { 600, 1 },
     zone = { 600, 0.5 }, feed = { 600, 0.3 },
-    ["return"] = { 600, 0.3 }, revenge = { 300, 1 },
-    night = { 1800, 0.5 }, morning = { 1800, 0.5 },
+    ["return"] = { 600, 0.3 }, revenge = { 30, 1 },
+    night = { 600, 1 }, morning = { 600, 1 }, newyear = { 60, 1 },
     caress = { 0, 1 },
 }
 local LOGIN_QUIET = 20 -- al entrar hay muchas lecturas seguidas; nada de hablar
@@ -118,13 +118,14 @@ local function showBubble(line)
             bg:SetAllPoints()
             bg:SetColorTexture(0.93, 0.87, 0.7, 0.92)
             local fs = bubble:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-            fs:SetPoint("TOPLEFT", 6, -5)
-            fs:SetPoint("BOTTOMRIGHT", -6, 5)
+            fs:SetPoint("TOP", 0, -6)
+            fs:SetWidth(178)
             fs:SetTextColor(0.2, 0.12, 0.05)
             fs:SetWordWrap(true)
             bubble.text = fs
         end
         bubble.text:SetText(line)
+        bubble:SetHeight(bubble.text:GetStringHeight() + 12) -- el alto sigue al texto: hay frases de dos y tres líneas
         bubble:ClearAllPoints()
         local plate = C_NamePlate and C_NamePlate.GetNamePlateForUnit and C_NamePlate.GetNamePlateForUnit("pet")
         if plate then bubble:SetPoint("BOTTOM", plate, "TOP", 0, 8)
@@ -144,7 +145,7 @@ local function speak(msg, line)
     showBubble(line)
 end
 
--- Nunca se envía a otros jugadores: solo AddMessage a tu ventana de chat.
+-- Nunca se envía a otros jugadores: solo AddMessage a tu ventana de chat. Devuelve true si ha hablado.
 function ns:Say(pet, kind, ...)
     local rule, lines = TALK_RULES[kind], L.TALK and L.TALK[kind]
     if not rule or not lines or not ns.db.opt.talk or pet.retired or pet.key ~= ns.activeKey then return end
@@ -153,10 +154,11 @@ function ns:Say(pet, kind, ...)
     if now - lastTalk < rule[1] or math.random() > rule[2] then return end
     local ok, line = pcall(string.format, lines[math.random(#lines)], ...)
     if not ok then return end
-    lastTalk = now
+    if kind ~= "caress" then lastTalk = now end -- las caricias las pides tú: no gastan el turno de las demás frases
     local msg = L.TALK_SAYS:format(pet.name, line)
     -- En combate el chat va lleno: la frase espera a que termine.
     if InCombatLockdown and InCombatLockdown() then pendingTalk = { msg, line } else speak(msg, line) end
+    return true
 end
 
 -- Acariciar a la mascota: cuenta, responde y, cada cierto número, queda en la historia.
@@ -169,6 +171,7 @@ function ns:Caress()
     local pet = self:GetPet(ns.activeKey)
     if not pet or pet.retired then self:Print(L.CARESS_NOPET) return end
     if InCombatLockdown and InCombatLockdown() then self:Print(L.CARESS_COMBAT) return end
+    if ns.safe(UnitIsDead, "pet") then self:Print(L.CARESS_FALLEN:format(pet.name)) return end
     local now = GetTime()
     if now - lastCaress < CARESS_COOLDOWN then self:Print(L.CARESS_WAIT:format(pet.name)) return end
     lastCaress = now
@@ -180,15 +183,23 @@ function ns:Caress()
     self:Changed()
 end
 
--- De vez en cuando, un comentario según la hora del jugador (nunca en combate; Say ya limita la frecuencia).
+-- Un comentario según la hora o la fecha del jugador: como mucho uno de cada tipo al día por sesión, y nunca en combate.
+local ambientSaid = {}
+local function ambient(pet, kind)
+    local id = kind .. date("%m%d")
+    if not ambientSaid[id] and ns:Say(pet, kind) then ambientSaid[id] = true end
+end
+
 function ns:Ambient()
     if not ns.isHunter or (InCombatLockdown and InCombatLockdown()) then return end
     local pet = self:GetPet(ns.activeKey)
-    if not pet or pet.retired then return end
+    if not pet or pet.retired or ns.safe(UnitIsDead, "pet") then return end
+    local day = date("%m%d")
+    if day == "1231" or day == "0101" then ambient(pet, "newyear") end
     local h = tonumber(date("%H"))
     if not h then return end
-    if h >= 22 or h < 5 then self:Say(pet, "night")
-    elseif h >= 6 and h < 12 then self:Say(pet, "morning") end
+    if h >= 22 or h < 5 then ambient(pet, "night")
+    elseif h >= 6 and h < 12 then ambient(pet, "morning") end
 end
 
 local onLogin = ns.events.PLAYER_LOGIN
