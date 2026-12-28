@@ -47,12 +47,12 @@ A hand-drawn book with leather pet tabs, ink-style controls and its own fonts. O
 
 ## What it records
 - **The day you met**: date and zone where you tamed (or first summoned) your pet.
-- **Stats**: 8 stat medallions with a one-line story of your pet; hover for all 12 (fights survived, bosses defeated, zones and dungeons visited, time together, time in combat, meals, falls, revives and best streak).
-- **History**: a dated timeline of your adventure – level ups, loyalty, first boss kills, new zones, renames…
+- **Stats**: 8 stat medallions with a one-line story of your pet; hover for all 13, from fights survived and bosses defeated to meals, revives and cuddles.
+- **History**: a dated timeline of your adventure – level ups, loyalty, first boss kills, new zones, and **payback** when your pet beats the foe behind its last fall.
 - **22 achievements** of its own, like *Best friend*, *Untouchable* or *A year of adventures*, shown as medals with progress towards the next one.
 - **Journeys**: every zone you have visited together, grouped by continent.
 - **Personality**: your pet becomes *Glutton*, *Reckless*, *Wanderer*, *Giantslayer*, *Tireless*, *Unbreakable*, *Loyal* or *Faithful* depending on how you play together.
-- **Anniversaries** and a short **weekly summary**, one chat line each.
+- **Anniversaries** and a short **weekly summary**.
 - **Memory**: pets you abandon can be kept "in memory" instead of deleted.
 - **Share** your pet's card with your party, raid or guild, or **export** its story as text.
 
@@ -66,18 +66,23 @@ A hand-drawn book with leather pet tabs, ink-style controls and its own fonts. O
 ## Feed your pet in one click
 A round badge next to your pet's portrait picks the best food in your bags for your pet. One click and it eats. (Out of combat only, like the game itself.)
 
+## Cuddle your pet
+Press **Cuddle** on its page or type `/vinculo cuddle`. Your pet answers, every cuddle is counted, and round numbers go into its story. (Out of combat only.)
+
 ## Your pet talks (optional)
-Your pet can comment on your adventures in chat. Only you see it, and you can turn it off.
+Your pet comments on your adventures in chat: a new level, a boss, a zone it already knows, the time of day, a score to settle. Only you see it, and you can turn it off. There is also an experimental **speech bubble**, off by default (Settings > Pet).
 
 ## Designed not to get in your way
 - Every notification can be turned off in the settings, inside the book.
 - Achievements can notify in chat only, with no popup.
 - The minimap button can be hidden; no login spam.
+- Hidden on characters that are not hunters.
 - Fade animations can be turned off.
 - Information only: it never tells you what to do in combat, following WoW: Forever's addon rules.
 
 ## Commands
 - `/vinculo` or `/diario` – open the journal
+- `/vinculo cuddle` – cuddle your pet
 - `/vinculo toasts` – toggle achievement notifications
 - `/vinculo share` – share your current pet's card
 - `/vinculo export` – export your pet's story as text
